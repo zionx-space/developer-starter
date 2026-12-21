@@ -1,0 +1,21 @@
+# On a published release: build, add GitHub's build proof, and refuse a release whose
+# zionx-signature.json does not match what was built. The record is signed BEFORE, on the
+# person's side (npm run release:sign); no signing key ever lives in CI.
+# NOT CHECKED: needs pokana-release reachable from CI (POKANA_RELEASE_DIR); it is not published yet.
+name: release
+on:
+  release: { types: [published] }
+permissions: { contents: read, id-token: write, attestations: write }
+jobs:
+  release:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22 }
+      - run: npm test && npm run build --if-present
+      - uses: actions/attest-build-provenance@v2
+        with: { subject-path: "dist/**" }
+      - run: gh release download "${{ github.event.release.tag_name }}" -p zionx-signature.json
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: node "$POKANA_RELEASE_DIR/bin/pokana-release.js" verify zionx-signature.json --dir dist

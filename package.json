@@ -1,0 +1,12 @@
+{
+  "name": "my-project",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "test": "node --test test/",
+    "secrets": "node scripts/secret-guard.mjs",
+    "release:sign": "node scripts/release-record.mjs"
+  },
+  "engines": { "node": ">=22" }
+}

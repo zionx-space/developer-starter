@@ -1,0 +1,13 @@
+# Fails the pull request if any commit in it is not Verified by GitHub.
+# Works on every plan, also on a Free personal account where rulesets are not there for private repos.
+name: signed
+on: pull_request
+permissions: { contents: read, pull-requests: read }
+jobs:
+  signed:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: gh api "repos/${{ github.repository }}/pulls/${{ github.event.pull_request.number }}/commits" --paginate > commits.json
+        env: { GH_TOKEN: "${{ github.token }}" }
+      - run: node scripts/check-signed.mjs commits.json
